@@ -32,7 +32,18 @@ class AppointmentsTable
                 TextColumn::make('client.nombres')
                     ->label('Cliente')
                     ->formatStateUsing(fn ($record) => "{$record->client?->nombres} {$record->client?->apellidos}")
-                    ->searchable(),
+                    ->searchable(query: function ($query, string $search) {
+                        return $query->whereHas('client', function ($q) use ($search) {
+                            $words = explode(' ', trim($search));
+                            foreach ($words as $word) {
+                                $q->where(function ($sub) use ($word) {
+                                    $sub->where('nombres', 'like', "%{$word}%")
+                                        ->orWhere('apellidos', 'like', "%{$word}%")
+                                        ->orWhere('numero_documento', 'like', "%{$word}%");
+                                });
+                            }
+                        });
+                    }),
 
                 TextColumn::make('vehicle.placa')
                     ->label('Placa')
