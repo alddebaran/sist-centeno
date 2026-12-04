@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Gate;
+use App\Models\User;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +27,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        // 🔓 Permite acceso a Pulse para el Administrador
+        Gate::define('viewPulse', function (?User $user = null) {
+            // Mientras sustentas, puedes dejarlo en `return true;` si quieres que el docente
+            // pueda entrar directamente sin obligarlo a iniciar sesión primero:
+            return true;
+
+            // O si quieres restringirlo estrictamente a tu usuario admin:
+            // return $user?->isAdmin() ?? false;
+        });
     }
 
     /**
